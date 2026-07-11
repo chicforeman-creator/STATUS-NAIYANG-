@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAIYANG SITE BOARD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#152238;
+    --paper:#F6F3EC;
+    --paper2:#EFEADC;
+    --card:#FBFAF6;
+    --line:#DDD6C4;
+    --amber:#E8A33D;
+    --rust:#BD4726;
+    --moss:#4C7A5D;
+    --steel:#4C6B8A;
+    --text:#1C2431;
+    --muted:#847E6E;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--paper2) 1px, transparent 1px) 0 0/100% 28px,
+      linear-gradient(90deg, var(--paper2) 1px, transparent 1px) 0 0/28px 100%,
+      var(--paper);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  h1,h2,h3,.disp{font-family:'Oswald', sans-serif; text-transform:uppercase; letter-spacing:0.02em;}
+  .num{font-family:'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums;}
+
+  /* ---------- header ---------- */
+  header{
+    background:var(--ink);
+    color:var(--paper);
+    padding:22px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+    border-bottom:5px solid var(--amber);
+  }
+  header .brand{display:flex; align-items:center; gap:14px;}
+  header .brand .tag{
+    width:46px;height:46px;border-radius:50%;
+    background:var(--amber); color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Oswald',sans-serif; font-weight:700; font-size:15px;
+    border:3px solid var(--paper);
+  }
+  header h1{margin:0; font-size:24px; font-weight:600;}
+  header .sub{margin:2px 0 0; font-size:12px; color:#C9CEDB; letter-spacing:0.08em; text-transform:none; font-family:'Inter',sans-serif;}
+  header .overall{text-align:right;}
+  header .overall .pct{font-size:38px; font-weight:600; line-height:1;}
+  header .overall .lbl{font-size:11px; color:#C9CEDB; text-transform:uppercase; letter-spacing:0.1em;}
+  header .meta{font-size:11px; color:#9FA8BC; margin-top:6px;}
+
+  main{max-width:1280px; margin:0 auto; padding:26px 24px;}
+
+  /* ---------- kpi strip ---------- */
+  .kpis{display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:28px;}
+  .kpi{
+    background:var(--card); border:1px solid var(--line); border-top:4px solid var(--steel);
+    padding:14px 16px; position:relative;
+  }
+  .kpi.rust{border-top-color:var(--rust);}
+  .kpi.amber{border-top-color:var(--amber);}
+  .kpi.moss{border-top-color:var(--moss);}
+  .kpi .v{font-size:26px; font-weight:600;}
+  .kpi .l{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px;}
+
+  /* ---------- layout ---------- */
+  .grid{display:grid; grid-template-columns:1.5fr 1fr; gap:22px; align-items:start;}
+  section.panel{background:var(--card); border:1px solid var(--line); padding:18px 20px 22px;}
+  section.panel > h2{font-size:15px; margin:0 0 14px; padding-bottom:10px; border-bottom:2px solid var(--ink); display:flex; align-items:center; justify-content:space-between;}
+  section.panel > h2 span.small{font-family:'Inter',sans-serif; text-transform:none; font-size:11px; color:var(--muted); letter-spacing:0;}
+
+  /* ---------- unit tags ---------- */
+  .units{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+  .unit-tag{
+    position:relative; background:var(--paper); border:1px solid var(--line);
+    padding:14px 14px 12px; border-radius:2px;
+  }
+  .unit-tag::before{
+    content:''; position:absolute; top:-7px; left:16px; width:14px; height:14px;
+    background:var(--card); border:1px solid var(--line); border-radius:50%;
+  }
+  .unit-tag .ribbon{
+    position:absolute; top:0; right:0; width:0; height:0;
+    border-style:solid; border-width:0 34px 34px 0; border-color:transparent;
+  }
+  .unit-tag .ribbon.moss{border-color:transparent var(--moss) transparent transparent;}
+  .unit-tag .ribbon.amber{border-color:transparent var(--amber) transparent transparent;}
+  .unit-tag .ribbon.rust{border-color:transparent var(--rust) transparent transparent;}
+  .unit-tag .head{display:flex; align-items:baseline; gap:8px; margin-bottom:8px;}
+  .unit-tag .head .letter{font-family:'Oswald',sans-serif; font-size:22px; font-weight:700;}
+  .unit-tag .head .total{font-size:11px; color:var(--muted);}
+  .stat-row{display:flex; align-items:center; gap:8px; font-size:11px; margin-bottom:4px;}
+  .stat-row .lab{width:64px; color:var(--muted); flex-shrink:0;}
+  .stat-row .bar{flex:1; height:6px; background:var(--line); position:relative; overflow:hidden;}
+  .stat-row .bar i{display:block; height:100%;}
+  .stat-row .val{width:28px; text-align:right; font-weight:600;}
+  .unit-tag .final{margin-top:10px; padding-top:8px; border-top:1px dashed var(--line);}
+  .unit-tag .final .toprow{display:flex; justify-content:space-between; font-size:11px; text-transform:uppercase; color:var(--muted); letter-spacing:0.05em;}
+  .unit-tag .final .bar{height:10px; background:var(--line); margin-top:4px; position:relative;}
+  .unit-tag .final .bar i{display:block; height:100%; background:var(--moss);}
+  .unit-tag .final .pct{font-size:15px; font-weight:700; float:right; margin-top:2px;}
+
+  /* ---------- chart / history ---------- */
+  #trendChart{max-height:220px;}
+  table.history{width:100%; border-collapse:collapse; font-size:12px; margin-top:14px;}
+  table.history th, table.history td{padding:6px 4px; border-bottom:1px solid var(--line); text-align:right;}
+  table.history th{text-align:right; color:var(--muted); font-weight:600; text-transform:uppercase; font-size:10px; letter-spacing:0.04em;}
+  table.history th:first-child, table.history td:first-child{text-align:left;}
+  table.history tr.editrow{cursor:pointer;}
+  table.history tr.editrow:hover{background:var(--paper);}
+
+  /* ---------- form ---------- */
+  .formpanel{margin-top:26px;}
+  .formgrid{display:grid; grid-template-columns:repeat(6,1fr); gap:10px;}
+  .funit{border:1px solid var(--line); padding:10px; background:var(--paper);}
+  .funit h4{margin:0 0 8px; font-family:'Oswald',sans-serif; font-size:14px;}
+  .funit label{display:block; font-size:10px; color:var(--muted); text-transform:uppercase; margin-top:6px;}
+  .funit input{width:100%; padding:5px 6px; font-family:'IBM Plex Mono',monospace; font-size:12px; border:1px solid var(--line); margin-top:2px; background:#fff;}
+  .toprow-form{display:flex; gap:14px; align-items:flex-end; flex-wrap:wrap; margin-bottom:16px;}
+  .toprow-form label{font-size:11px; color:var(--muted); text-transform:uppercase; display:block; margin-bottom:4px;}
+  .toprow-form input[type=date]{padding:7px 8px; border:1px solid var(--line); font-family:'IBM Plex Mono',monospace;}
+  .workerbox{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px;}
+  .workerbox .wf{border:1px solid var(--line); background:var(--paper); padding:10px;}
+  .workerbox .wf h5{margin:0 0 8px; font-size:11px; text-transform:uppercase; color:var(--muted);}
+  .workerbox .wf label{font-size:10px; color:var(--muted); display:block; margin-top:6px;}
+  .workerbox .wf input{width:100%; padding:5px 6px; font-family:'IBM Plex Mono',monospace; border:1px solid var(--line); margin-top:2px;}
+  button.save{
+    margin-top:18px; background:var(--ink); color:var(--paper); border:none;
+    padding:12px 26px; font-family:'Oswald',sans-serif; font-size:14px; letter-spacing:0.05em;
+    text-transform:uppercase; cursor:pointer; border-bottom:4px solid var(--amber);
+  }
+  button.save:hover{background:#0f1a2c;}
+  .status-msg{font-size:12px; margin-top:10px; color:var(--moss); font-weight:600;}
+  .note{font-size:11px; color:var(--muted); margin-top:16px; line-height:1.5;}
+  .loading{padding:60px; text-align:center; color:var(--muted); font-family:'Oswald',sans-serif; letter-spacing:0.08em; text-transform:uppercase;}
+
+  @media (max-width:900px){
+    .grid{grid-template-columns:1fr;}
+    .kpis{grid-template-columns:repeat(3,1fr);}
+    .units{grid-template-columns:1fr;}
+    .formgrid{grid-template-columns:repeat(2,1fr);}
+    .workerbox{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="tag">NY</div>
+    <div>
+      <h1>Naiyang Site Board</h1>
+      <p class="sub">CM / QC Progress Tracker &mdash; อัปเดตทุกวันโดยทีมหน้างาน</p>
+    </div>
+  </div>
+  <div class="overall">
+    <div class="pct num" id="overallPct">--%</div>
+    <div class="lbl">QC Pass ทั้งโครงการ</div>
+    <div class="meta" id="lastUpdated">กำลังโหลดข้อมูล...</div>
+  </div>
+</header>
+
+<main id="app">
+  <div class="loading">กำลังโหลดข้อมูล...</div>
+</main>
+
+<script>
+const UNIT_ORDER = ['A','B','C','D','E','F'];
+const BASE_TOTALS = {A:135,B:105,C:168,D:175,E:84,F:147};
+
+const BASELINE_ENTRY = {
+  date: '2026-06-07',
+  units: {
+    A:{total:135, notReady:14, cmOpen:2, cmPass:8, qcOpen:5, qcPass:106},
+    B:{total:105, notReady:12, cmOpen:2, cmPass:0, qcOpen:2, qcPass:89},
+    C:{total:168, notReady:47, cmOpen:7, cmPass:2, qcOpen:5, qcPass:107},
+    D:{total:175, notReady:52, cmOpen:0, cmPass:0, qcOpen:5, qcPass:118},
+    E:{total:84,  notReady:32, cmOpen:4, cmPass:3, qcOpen:10, qcPass:35},
+    F:{total:147, notReady:87, cmOpen:11, cmPass:1, qcOpen:3, qcPass:45}
+  },
+  workers: 6,
+  cmOpenDetail: {workers:0, days:0},
+  qcOpenDetail: {workers:0, days:0}
+};
+
+let entries = {};   // date -> entry object
+let chart = null;
+
+function todayStr(){
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function fmtDateTH(dstr){
+  const d = new Date(dstr+'T00:00:00');
+  return d.toLocaleDateString('th-TH', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+// ---------- storage layer ----------
+// Uses window.storage (shared across the whole team) when available -
+// this only exists when the file is opened as a Claude.ai artifact.
+// Falls back to localStorage (saved only on this device/browser) otherwise,
+// so the board still works when opened as a plain HTML file.
+let STORAGE_MODE = 'checking';
+
+async function detectStorageMode(){
+  if(window.storage && typeof window.storage.set === 'function'){
+    try{
+      const res = await window.storage.set('__probe__', '1', true);
+      if(res){ STORAGE_MODE = 'shared'; return; }
+    }catch(e){ /* fall through to local */ }
+  }
+  STORAGE_MODE = 'local';
+}
+
+function lsGet(key){
+  const raw = localStorage.getItem('naiyang:'+key);
+  return raw === null ? null : raw;
+}
+function lsSet(key, value){
+  localStorage.setItem('naiyang:'+key, value);
+  return true;
+}
+
+async function storageGet(key, shared){
+  if(STORAGE_MODE === 'shared'){
+    const r = await window.storage.get(key, shared);
+    return r ? r.value : null;
+  }
+  return lsGet(key);
+}
+
+async function storageSet(key, value, shared){
+  if(STORAGE_MODE === 'shared'){
+    const r = await window.storage.set(key, value, shared);
+    return !!r;
+  }
+  return lsSet(key, value);
+}
+
+async function loadIndex(){
+  try{
+    const v = await storageGet('entries-index', true);
+    return v ? JSON.parse(v) : [];
+  }catch(e){ console.error('loadIndex failed', e); return []; }
+}
+
+async function saveIndex(list){
+  try{
+    const ok = await storageSet('entries-index', JSON.stringify(list), true);
+    if(!ok) throw new Error('storageSet returned falsy');
+  }catch(e){ console.error('index save failed', e); throw e; }
+}
+
+async function loadEntry(date){
+  try{
+    const v = await storageGet('entries:'+date, true);
+    return v ? JSON.parse(v) : null;
+  }catch(e){ console.error('loadEntry failed', e); return null; }
+}
+
+async function saveEntry(entry){
+  try{
+    const ok = await storageSet('entries:'+entry.date, JSON.stringify(entry), true);
+    if(!ok) throw new Error('storageSet returned falsy for entry');
+    let idx = await loadIndex();
+    if(!idx.includes(entry.date)){ idx.push(entry.date); idx.sort(); await saveIndex(idx); }
+    return {ok:true};
+  }catch(e){
+    console.error('save failed', e);
+    return {ok:false, error: (e && e.message) ? e.message : String(e)};
+  }
+}
+
+function unitTotals(entry){
+  let t = {total:0, notReady:0, cmOpen:0, cmPass:0, qcOpen:0, qcPass:0};
+  UNIT_ORDER.forEach(u=>{
+    const d = entry.units[u];
+    t.total += d.total; t.notReady += d.notReady; t.cmOpen += d.cmOpen;
+    t.cmPass += d.cmPass; t.qcOpen += d.qcOpen; t.qcPass += d.qcPass;
+  });
+  return t;
+}
+
+function statusColor(pct){
+  if(pct >= 80) return 'moss';
+  if(pct >= 40) return 'amber';
+  return 'rust';
+}
+
+function bar(val, total, color){
+  const pct = total>0 ? Math.min(100, (val/total*100)) : 0;
+  return `<div class="bar"><i style="width:${pct}%;background:var(--${color})"></i></div>`;
+}
+
+function renderUnitTag(u, entry){
+  const d = entry.units[u];
+  const pct = d.total>0 ? Math.round(d.qcPass/d.total*100) : 0;
+  const sc = statusColor(pct);
+  return `
+  <div class="unit-tag">
+    <div class="ribbon ${sc}"></div>
+    <div class="head"><span class="letter">${u}</span><span class="total">${d.total} ห้อง</span></div>
+    <div class="stat-row"><span class="lab">ไม่พร้อม</span>${bar(d.notReady,d.total,'rust')}<span class="val num">${d.notReady}</span></div>
+    <div class="stat-row"><span class="lab">CM Open</span>${bar(d.cmOpen,d.total,'amber')}<span class="val num">${d.cmOpen}</span></div>
+    <div class="stat-row"><span class="lab">CM Pass</span>${bar(d.cmPass,d.total,'steel')}<span class="val num">${d.cmPass}</span></div>
+    <div class="stat-row"><span class="lab">QC Open</span>${bar(d.qcOpen,d.total,'amber')}<span class="val num">${d.qcOpen}</span></div>
+    <div class="final">
+      <div class="toprow"><span>QC Pass</span><span class="pct num">${pct}%</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+    </div>
+  </div>`;
+}
+
+function renderKPIs(t){
+  const pct = t.total>0 ? Math.round(t.qcPass/t.total*100) : 0;
+  return `
+  <div class="kpi"><div class="v num">${t.total}</div><div class="l">ห้องทั้งหมด</div></div>
+  <div class="kpi rust"><div class="v num">${t.notReady}</div><div class="l">ไม่พร้อม</div></div>
+  <div class="kpi amber"><div class="v num">${t.cmOpen}</div><div class="l">CM Open</div></div>
+  <div class="kpi"><div class="v num">${t.cmPass}</div><div class="l">CM Pass</div></div>
+  <div class="kpi amber"><div class="v num">${t.qcOpen}</div><div class="l">QC Open</div></div>
+  <div class="kpi moss"><div class="v num">${t.qcPass}</div><div class="l">QC Pass (${pct}%)</div></div>
+  `;
+}
+
+function buildFormDefaults(entry){
+  return entry || JSON.parse(JSON.stringify(BASELINE_ENTRY));
+}
+
+function renderForm(prefillEntry, dateVal){
+  const e = prefillEntry;
+  let unitBoxes = UNIT_ORDER.map(u=>{
+    const d = e.units[u];
+    return `
+    <div class="funit">
+      <h4>${u} <span style="color:var(--muted); font-size:10px;">(${BASE_TOTALS[u]} ห้อง)</span></h4>
+      <label>ไม่พร้อม</label><input type="number" min="0" id="f_${u}_notReady" value="${d.notReady}">
+      <label>CM Open</label><input type="number" min="0" id="f_${u}_cmOpen" value="${d.cmOpen}">
+      <label>CM Pass</label><input type="number" min="0" id="f_${u}_cmPass" value="${d.cmPass}">
+      <label>QC Open</label><input type="number" min="0" id="f_${u}_qcOpen" value="${d.qcOpen}">
+      <label>QC Pass</label><input type="number" min="0" id="f_${u}_qcPass" value="${d.qcPass}">
+    </div>`;
+  }).join('');
+
+  return `
+  <section class="panel formpanel">
+    <h2>บันทึกข้อมูลรายวัน <span class="small">เลือกวันที่ &mdash; ถ้ามีข้อมูลอยู่แล้วจะโหลดมาให้แก้ไข</span></h2>
+    <div class="toprow-form">
+      <div>
+        <label>วันที่</label>
+        <input type="date" id="entryDate" value="${dateVal}">
+      </div>
+      <div>
+        <label>ช่างทั้งหมด (คน)</label>
+        <input type="number" min="0" id="f_workers" value="${e.workers}" style="padding:7px 8px; font-family:'IBM Plex Mono',monospace; border:1px solid var(--line);">
+      </div>
+    </div>
+    <div class="formgrid">${unitBoxes}</div>
+    <div class="workerbox">
+      <div class="wf">
+        <h5>CM Open &mdash; รายละเอียด</h5>
+        <label>ใช้ช่างกี่คน</label><input type="number" min="0" id="f_cmWorkers" value="${e.cmOpenDetail.workers}">
+        <label>กี่วันจบ</label><input type="number" min="0" id="f_cmDays" value="${e.cmOpenDetail.days}">
+      </div>
+      <div class="wf">
+        <h5>QC Open &mdash; รายละเอียด</h5>
+        <label>ใช้ช่างกี่คน</label><input type="number" min="0" id="f_qcWorkers" value="${e.qcOpenDetail.workers}">
+        <label>กี่วันจบ</label><input type="number" min="0" id="f_qcDays" value="${e.qcOpenDetail.days}">
+      </div>
+      <div class="wf">
+        <h5>สรุป</h5>
+        <p style="font-size:11px; color:var(--muted); margin:6px 0 0;">บันทึกแล้วบอร์ดทั้งทีมจะเห็นตัวเลขล่าสุดทันที</p>
+      </div>
+    </div>
+    <button class="save" id="saveBtn">บันทึกข้อมูลวันนี้</button>
+    <div class="status-msg" id="statusMsg"></div>
+    <p class="note">ข้อมูลนี้เป็นข้อมูลกลางที่ทุกคนในทีมเห็นร่วมกัน (shared) การบันทึกทับวันที่เดิมจะแก้ไขข้อมูลของวันนั้น</p>
+  </section>`;
+}
+
+function collectFormEntry(){
+  const date = document.getElementById('entryDate').value;
+  const units = {};
+  UNIT_ORDER.forEach(u=>{
+    units[u] = {
+      total: BASE_TOTALS[u],
+      notReady: Number(document.getElementById(`f_${u}_notReady`).value)||0,
+      cmOpen: Number(document.getElementById(`f_${u}_cmOpen`).value)||0,
+      cmPass: Number(document.getElementById(`f_${u}_cmPass`).value)||0,
+      qcOpen: Number(document.getElementById(`f_${u}_qcOpen`).value)||0,
+      qcPass: Number(document.getElementById(`f_${u}_qcPass`).value)||0,
+    };
+  });
+  return {
+    date,
+    units,
+    workers: Number(document.getElementById('f_workers').value)||0,
+    cmOpenDetail: {
+      workers: Number(document.getElementById('f_cmWorkers').value)||0,
+      days: Number(document.getElementById('f_cmDays').value)||0,
+    },
+    qcOpenDetail: {
+      workers: Number(document.getElementById('f_qcWorkers').value)||0,
+      days: Number(document.getElementById('f_qcDays').value)||0,
+    }
+  };
+}
+
+function renderTrendAndHistory(sortedDates){
+  const rows = sortedDates.map(d=>{
+    const t = unitTotals(entries[d]);
+    const pct = t.total>0 ? Math.round(t.qcPass/t.total*100) : 0;
+    return `<tr class="editrow" data-date="${d}">
+      <td>${fmtDateTH(d)}</td>
+      <td class="num">${t.notReady}</td>
+      <td class="num">${t.cmOpen}</td>
+      <td class="num">${t.qcOpen}</td>
+      <td class="num">${t.qcPass}</td>
+      <td class="num">${pct}%</td>
+    </tr>`;
+  }).reverse().join('');
+
+  return `
+  <section class="panel">
+    <h2>แนวโน้มความคืบหน้า <span class="small">QC Pass % ตามวันที่บันทึก</span></h2>
+    <canvas id="trendChart"></canvas>
+    <table class="history">
+      <thead><tr><th>วันที่</th><th>ไม่พร้อม</th><th>CM Open</th><th>QC Open</th><th>QC Pass</th><th>%</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </section>`;
+}
+
+async function render(){
+  const dates = Object.keys(entries).sort();
+  const latestDate = dates[dates.length-1];
+  const latestEntry = entries[latestDate];
+  const totals = unitTotals(latestEntry);
+  const pct = totals.total>0 ? Math.round(totals.qcPass/totals.total*100) : 0;
+
+  document.getElementById('overallPct').textContent = pct+'%';
+  document.getElementById('lastUpdated').textContent = 'ข้อมูลล่าสุด: ' + fmtDateTH(latestDate);
+
+  const unitTags = UNIT_ORDER.map(u=>renderUnitTag(u, latestEntry)).join('');
+
+  const app = document.getElementById('app');
+  const banner = STORAGE_MODE === 'shared' ? '' : `
+    <div style="background:#FBE9CE; border:1px solid var(--amber); padding:10px 14px; font-size:12px; margin-bottom:18px; color:#5A3B0E;">
+      &#9888; ตอนนี้ข้อมูลจะถูกบันทึกไว้ <strong>เฉพาะในเบราว์เซอร์นี้เครื่องนี้เท่านั้น</strong> (ไม่ได้แชร์ให้ทีมเห็นร่วมกัน)
+      เพราะไฟล์นี้ไม่ได้เปิดผ่าน Claude.ai โดยตรง หากต้องการให้ทั้งทีมบันทึก/เห็นข้อมูลร่วมกันจริง
+      ให้เปิดไฟล์นี้จากแชทใน Claude.ai (เป็น artifact) แล้วแชร์ลิงก์แชทนั้นให้ทีม แทนการดาวน์โหลดไฟล์ไปเปิดเอง
+    </div>`;
+  app.innerHTML = `
+    ${banner}
+    <div class="kpis">${renderKPIs(totals)}</div>
+    <div class="grid">
+      <section class="panel">
+        <h2>สถานะรายโซน <span class="small">ข้อมูลวันที่ ${fmtDateTH(latestDate)}</span></h2>
+        <div class="units">${unitTags}</div>
+      </section>
+      <div>
+        ${renderTrendAndHistory(dates)}
+      </div>
+    </div>
+    ${renderForm(buildFormDefaults(latestEntry), todayStr())}
+  `;
+
+  drawChart(dates);
+  attachHandlers();
+}
+
+function drawChart(dates){
+  const ctx = document.getElementById('trendChart');
+  if(!ctx) return;
+  const labels = dates.map(fmtDateTH);
+  const data = dates.map(d=>{
+    const t = unitTotals(entries[d]);
+    return t.total>0 ? Math.round(t.qcPass/t.total*100) : 0;
+  });
+  if(chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type:'line',
+    data:{
+      labels,
+      datasets:[{
+        label:'QC Pass %',
+        data,
+        borderColor:'#4C7A5D',
+        backgroundColor:'rgba(76,122,93,0.15)',
+        fill:true,
+        tension:0.25,
+        pointRadius:3,
+        pointBackgroundColor:'#4C7A5D'
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{min:0, max:100, ticks:{callback:v=>v+'%'}},
+        x:{ticks:{maxRotation:0, autoSkip:true}}
+      }
+    }
+  });
+}
+
+function attachHandlers(){
+  document.getElementById('saveBtn').addEventListener('click', async ()=>{
+    const entry = collectFormEntry();
+    if(!entry.date){
+      document.getElementById('statusMsg').textContent = 'กรุณาเลือกวันที่';
+      document.getElementById('statusMsg').style.color = 'var(--rust)';
+      return;
+    }
+    document.getElementById('statusMsg').textContent = 'กำลังบันทึก...';
+    document.getElementById('statusMsg').style.color = 'var(--muted)';
+    const result = await saveEntry(entry);
+    if(result.ok){
+      entries[entry.date] = entry;
+      await render();
+      const msg = STORAGE_MODE === 'shared'
+        ? 'บันทึกเรียบร้อย ทีมทุกคนเห็นข้อมูลนี้แล้ว'
+        : 'บันทึกเรียบร้อย (เก็บไว้ในเบราว์เซอร์นี้เท่านั้น - ดูหมายเหตุด้านบน)';
+      document.getElementById('statusMsg').textContent = msg;
+      document.getElementById('statusMsg').style.color = 'var(--moss)';
+    } else {
+      document.getElementById('statusMsg').textContent = 'บันทึกไม่สำเร็จ: ' + result.error;
+      document.getElementById('statusMsg').style.color = 'var(--rust)';
+    }
+  });
+
+  document.getElementById('entryDate').addEventListener('change', async (e)=>{
+    const d = e.target.value;
+    let entry = entries[d];
+    if(!entry) entry = await loadEntry(d);
+    const prefill = entry || buildFormDefaults(entries[Object.keys(entries).sort().pop()]);
+    document.querySelector('.formpanel').outerHTML = renderForm(prefill, d);
+    attachHandlers();
+  });
+
+  document.querySelectorAll('tr.editrow').forEach(row=>{
+    row.addEventListener('click', ()=>{
+      const d = row.getAttribute('data-date');
+      document.getElementById('entryDate').value = d;
+      document.getElementById('entryDate').dispatchEvent(new Event('change'));
+      document.querySelector('.formpanel').scrollIntoView({behavior:'smooth'});
+    });
+  });
+}
+
+async function init(){
+  await detectStorageMode();
+
+  let idx = [];
+  try{
+    idx = await loadIndex();
+  }catch(e){ console.error('init loadIndex failed', e); }
+
+  if(idx.length === 0){
+    // seed baseline from the project's original sheet
+    const seedResult = await saveEntry(BASELINE_ENTRY);
+    if(seedResult.ok){
+      idx = [BASELINE_ENTRY.date];
+    }
+  }
+  for(const d of idx){
+    const e = await loadEntry(d);
+    if(e) entries[d] = e;
+  }
+  if(Object.keys(entries).length === 0){
+    entries[BASELINE_ENTRY.date] = BASELINE_ENTRY;
+  }
+  await render();
+}
+
+init();
+</script>
+</body>
+</html>
